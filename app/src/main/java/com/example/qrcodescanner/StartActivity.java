@@ -21,5 +21,13 @@ public class StartActivity extends AppCompatActivity {
                 startActivity(new Intent(StartActivity.this, MainActivity.class));
             }
         });
+
+        Button inventoryButton = findViewById(R.id.inventory_button);
+        inventoryButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(StartActivity.this, InventoryActivity.class));
+            }
+        });
     }
 }
