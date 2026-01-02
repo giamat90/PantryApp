@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">QR Code Scanner</string>
+    <string name="scan_prompt">Point camera at QR code to scan</string>
+</resources>
