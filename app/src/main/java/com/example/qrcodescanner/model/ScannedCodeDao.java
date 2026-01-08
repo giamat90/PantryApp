@@ -19,8 +19,14 @@ public interface ScannedCodeDao {
     @Query("SELECT * FROM scanned_codes WHERE code = :code LIMIT 1")
     ScannedCode findByCode(String code);
 
+    @Query("SELECT * FROM scanned_codes WHERE id = :id LIMIT 1")
+    ScannedCode findById(int id);
+
     @Delete
     void delete(ScannedCode scannedCode);
+
+    @Query("UPDATE scanned_codes SET quantity = :quantity WHERE id = :id")
+    void updateQuantity(int id, int quantity);
 
     @Transaction
     @Query("SELECT * FROM scanned_codes WHERE code = :code")

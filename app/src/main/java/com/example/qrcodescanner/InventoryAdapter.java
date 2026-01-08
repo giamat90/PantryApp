@@ -63,8 +63,7 @@ public class InventoryAdapter extends BaseAdapter {
 
         ScannedCodeWithLabels item = items.get(position);
 
-        holder.codeTextView.setText(item.scannedCode.code);
-
+        // Display labels as primary information
         StringBuilder labelsText = new StringBuilder();
         if (item.labels != null && !item.labels.isEmpty()) {
             for (int i = 0; i < item.labels.size(); i++) {
@@ -73,10 +72,19 @@ public class InventoryAdapter extends BaseAdapter {
                     labelsText.append(", ");
                 }
             }
+            holder.labelsTextView.setText(labelsText.toString());
         } else {
-            labelsText.append("No labels");
+            // If no labels, show the code as the primary text
+            holder.labelsTextView.setText(item.scannedCode.code);
         }
-        holder.labelsTextView.setText(labelsText.toString());
+
+        // Display code as secondary information (only for scanned items)
+        if (item.scannedCode.code.startsWith("MANUAL_")) {
+            holder.codeTextView.setVisibility(View.GONE);
+        } else {
+            holder.codeTextView.setVisibility(View.VISIBLE);
+            holder.codeTextView.setText("Code: " + item.scannedCode.code);
+        }
 
         holder.quantityTextView.setText("Quantity: " + item.scannedCode.quantity);
 

@@ -10,4 +10,10 @@
         <item name="colorSecondaryVariant">@color/teal_700</item>
         <item name="colorOnSecondary">@color/black</item>
     </style>
+
+    <!-- Theme without action bar for ResultActivity -->
+    <style name="Theme.QRCodeScanner.NoActionBar" parent="Theme.QRCodeScanner">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
 </resources>

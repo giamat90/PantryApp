@@ -42,6 +42,7 @@ public class MainActivity extends AppCompatActivity {
     private ExecutorService cameraExecutor;
     private Camera camera;
     private AppDatabase db;
+    private String mode; // "ADD" or "REMOVE"
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +56,12 @@ public class MainActivity extends AppCompatActivity {
                 AppDatabase.class, "database-name")
                 .fallbackToDestructiveMigration()
                 .allowMainThreadQueries().build();
+
+        // Get mode from intent (default to ADD if not specified)
+        mode = getIntent().getStringExtra("MODE");
+        if (mode == null) {
+            mode = "ADD";
+        }
 
         if (checkCameraPermission()) {
             startCamera();
@@ -119,13 +126,66 @@ public class MainActivity extends AppCompatActivity {
         CodeScannerAnalyzer codeScannerAnalyzer = new CodeScannerAnalyzer(result -> {
             runOnUiThread(() -> {
                 ScannedCode existingCode = db.scannedCodeDao().findByCode(result);
-                if (existingCode == null) {
-                    showAddLabelDialog(result);
+
+                if (mode.equals("ADD")) {
+                    // ADD mode
+                    if (existingCode == null) {
+                        showAddLabelDialog(result);
+                    } else {
+                        // Code already exists - increment quantity by 1
+                        int newQuantity = existingCode.quantity + 1;
+                        db.scannedCodeDao().updateQuantity(existingCode.id, newQuantity);
+
+                        Toast.makeText(MainActivity.this,
+                                "Item added to inventory. Total: " + newQuantity,
+                                Toast.LENGTH_SHORT).show();
+
+                        // Show result activity with item details
+                        Intent intent = new Intent(MainActivity.this, ResultActivity.class);
+                        intent.putExtra(ResultActivity.EXTRA_RESULT, result);
+                        startActivity(intent);
+                        finish();
+                    }
                 } else {
-                    Intent intent = new Intent(MainActivity.this, ResultActivity.class);
-                    intent.putExtra(ResultActivity.EXTRA_RESULT, result);
-                    startActivity(intent);
-                    finish();
+                    // REMOVE mode
+                    if (existingCode == null) {
+                        Toast.makeText(MainActivity.this,
+                                "Item not found in inventory",
+                                Toast.LENGTH_SHORT).show();
+
+                        // Return to start screen
+                        Intent intent = new Intent(MainActivity.this, StartActivity.class);
+                        startActivity(intent);
+                        finish();
+                    } else {
+                        // Code exists - decrement quantity by 1
+                        if (existingCode.quantity > 1) {
+                            int newQuantity = existingCode.quantity - 1;
+                            db.scannedCodeDao().updateQuantity(existingCode.id, newQuantity);
+
+                            Toast.makeText(MainActivity.this,
+                                    "Item removed from inventory. Remaining: " + newQuantity,
+                                    Toast.LENGTH_SHORT).show();
+
+                            // Show result activity with updated item details
+                            Intent intent = new Intent(MainActivity.this, ResultActivity.class);
+                            intent.putExtra(ResultActivity.EXTRA_RESULT, result);
+                            startActivity(intent);
+                            finish();
+                        } else {
+                            // Quantity is 1, delete the entire item
+                            db.scannedCodeDao().delete(existingCode);
+
+                            Toast.makeText(MainActivity.this,
+                                    "Last item removed from inventory",
+                                    Toast.LENGTH_SHORT).show();
+
+                            // Return to start screen (item no longer exists)
+                            Intent intent = new Intent(MainActivity.this, StartActivity.class);
+                            startActivity(intent);
+                            finish();
+                        }
+                    }
                 }
             });
         });
@@ -150,7 +210,14 @@ public class MainActivity extends AppCompatActivity {
         List<Label> allLabels = db.labelDao().getAll();
         List<String> labelNames = new ArrayList<>();
         for (Label label : allLabels) {
-            labelNames.add(label.label);
+            String displayName;
+            if (label.parentId != null) {
+                Label parent = db.labelDao().findById(label.parentId);
+                displayName = parent != null ? parent.label + " → " + label.label : label.label;
+            } else {
+                displayName = label.label;
+            }
+            labelNames.add(displayName);
         }
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_multiple_choice, labelNames);
         labelListView.setAdapter(adapter);
@@ -199,6 +266,7 @@ public class MainActivity extends AppCompatActivity {
                 if (existingLabel == null) {
                     Label label = new Label();
                     label.label = newLabel;
+                    label.parentId = null; // Create as superlabel by default
                     db.labelDao().insert(label);
                 }
                 showAddLabelDialog(code);

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.qrcodescanner">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-feature
         android:name="android.hardware.camera"
@@ -30,7 +29,8 @@
         </activity>
         <activity
             android:name=".ResultActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.QRCodeScanner.NoActionBar" />
         <activity
             android:name=".InventoryActivity"
             android:exported="false" />
