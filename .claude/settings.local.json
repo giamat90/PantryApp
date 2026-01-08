@@ -10,7 +10,8 @@
       "Bash(adb shell:*)",
       "Bash(adb pull:*)",
       "Bash(adb uninstall:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
     ]
   }
 }
